@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cursor SaaS IDE</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
+
+<style>
+body { margin:0; background:#0f0f0f; color:white; font-family:Arial; }
+#top { display:flex; gap:10px; padding:10px; background:#111; }
+#container { display:flex; height:calc(100vh - 50px); }
+#editor { width:65%; }
+#panel {
+  width:35%;
+  border-left:1px solid #333;
+  padding:10px;
+  white-space:pre-wrap;
+  overflow:auto;
+}
+button { padding:8px; cursor:pointer; }
+</style>
+</head>
+
+<body>
+
+<div id="top">
+  <button onclick="send('analyze')">🧠 Analyze</button>
+  <button onclick="send('fix')">🔧 Fix</button>
+  <button onclick="send('run')">⚡ Run</button>
+</div>
+
+<div id="container">
+  <div id="editor"></div>
+  <div id="panel">AI Output...</div>
+</div>
+
+<script>
+let tg = window.Telegram.WebApp;
+tg.expand();
+
+let editor;
+
+require.config({ paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs" }});
+
+require(["vs/editor/editor.main"], function () {
+  editor = monaco.editor.create(document.getElementById("editor"), {
+    value: "print('Cursor SaaS PRO')",
+    language: "python",
+    theme: "vs-dark"
+  });
+});
+
+const API = window.location.origin;
+
+async function send(endpoint) {
+  const code = editor.getValue();
+
+  const res = await fetch(`${API}/${endpoint}`, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({
+      code: code,
+      user_id: tg.initDataUnsafe?.user?.id || "web"
+    })
+  });
+
+  const data = await res.json();
+
+  document.getElementById("panel").innerText =
+    data.ai || data.output || data.error || "No response";
+}
+
+function analyze(){ send("analyze"); }
+function fix(){ send("fix"); }
+function run(){ send("run"); }
+</script>
+
+</body>
+</html>

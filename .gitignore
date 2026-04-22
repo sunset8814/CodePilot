@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.db
+.DS_Store
+.env
+config.py
+backend/tmp_*.py
+ngrok.yml
